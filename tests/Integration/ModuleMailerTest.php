@@ -96,6 +96,7 @@ final class ModuleMailerTest extends TestCase
         $message = json_decode((string) \Tools::file_get_contents('http://mailpit:8025/api/v1/message/' . $search['messages'][0]['ID']), true);
         self::assertIsArray($message);
         self::assertSame('fixture@example.com', $message['To'][0]['Address'] ?? null);
+        self::assertSame('reply@example.com', $message['ReplyTo'][0]['Address'] ?? null, 'the reply address of the mail');
         self::assertStringContainsString('Fixture mail for Anna &amp; Co from ' . htmlspecialchars((string) \Configuration::get('PS_SHOP_NAME'), ENT_QUOTES), (string) $message['HTML']);
         self::assertStringContainsString('HEAVENMONOCOMMUNICATION-SENT', (string) $message['Text']);
     }
@@ -129,7 +130,9 @@ final class ModuleMailerTest extends TestCase
             'Anna',
             (int) \Language::getIdByIso('en'),
             $shopId,
-            _PS_MODULE_DIR_ . HEAVEN_FIXTURE_MODULE . '/mails'
+            _PS_MODULE_DIR_ . HEAVEN_FIXTURE_MODULE . '/mails',
+            'reply@example.com',
+            'Reply Person'
         );
     }
 

@@ -47,6 +47,8 @@ final class ModuleMail
      * @param int $langId the language of the template and the shop's texts
      * @param int $shopId the shop the mail comes from
      * @param string $templateDir the folder with <iso>/<template>.html, e.g. _PS_MODULE_DIR_ . 'heavenfoo/mails/'
+     * @param string $replyToEmail where a reply goes ('' = the shop's own address, as PrestaShop does)
+     * @param string $replyToName the name with the reply address ('' = none), one line
      *
      * @throws MailException when a value is not valid
      */
@@ -60,6 +62,8 @@ final class ModuleMail
         public readonly int $langId,
         public readonly int $shopId,
         string $templateDir,
+        public readonly string $replyToEmail = '',
+        public readonly string $replyToName = '',
     ) {
         if (!preg_match('/^[a-z][a-z0-9_]*$/D', $moduleName)) {
             throw new MailException(sprintf('"%s" is not a module name.', $moduleName));
@@ -71,6 +75,10 @@ final class ModuleMail
         self::assertLine($toName, 'name', true);
         if (filter_var($toEmail, FILTER_VALIDATE_EMAIL) === false) {
             throw new MailException('The address of a mail is not an email address.');
+        }
+        self::assertLine($replyToName, 'reply name', true);
+        if ($replyToEmail !== '' && filter_var($replyToEmail, FILTER_VALIDATE_EMAIL) === false) {
+            throw new MailException('The reply address of a mail is not an email address.');
         }
         if ($langId <= 0 || $shopId <= 0) {
             throw new MailException('A mail needs a language and a shop.');

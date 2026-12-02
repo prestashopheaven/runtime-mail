@@ -47,7 +47,10 @@ final class ModuleMailer
                 null,
                 $mail->templateDir,
                 false,
-                $mail->shopId
+                $mail->shopId,
+                null,
+                $mail->replyToEmail === '' ? null : $mail->replyToEmail,
+                $mail->replyToName === '' ? null : $mail->replyToName
             );
         } catch (\Throwable $e) {
             return $this->fail($mail, $e->getMessage());

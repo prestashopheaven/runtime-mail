@@ -40,6 +40,16 @@ final class ModuleMailTest extends TestCase
         self::assertSame(2, $mail->langId);
         self::assertSame(3, $mail->shopId);
         self::assertSame('/var/www/modules/heavenfoo/mails/', $mail->templateDir);
+        self::assertSame('', $mail->replyToEmail);
+        self::assertSame('', $mail->replyToName);
+    }
+
+    public function testItKeepsAReplyAddress(): void
+    {
+        $mail = $this->mail(['replyToEmail' => 'bob@example.com', 'replyToName' => 'Bob Jones']);
+
+        self::assertSame('bob@example.com', $mail->replyToEmail);
+        self::assertSame('Bob Jones', $mail->replyToName);
     }
 
     public function testTheFolderGetsOneSlashAndAnEmptyNameIsAllowed(): void
@@ -51,7 +61,7 @@ final class ModuleMailTest extends TestCase
 
     public function testItIsImmutable(): void
     {
-        foreach (['moduleName', 'template', 'subject', 'vars', 'toEmail', 'toName', 'langId', 'shopId', 'templateDir'] as $property) {
+        foreach (['moduleName', 'template', 'subject', 'vars', 'toEmail', 'toName', 'langId', 'shopId', 'templateDir', 'replyToEmail', 'replyToName'] as $property) {
             self::assertTrue((new \ReflectionProperty(ModuleMail::class, $property))->isReadOnly(), $property);
         }
     }
@@ -82,6 +92,8 @@ final class ModuleMailTest extends TestCase
         yield 'variable with a number key' => [['vars' => [0 => 'Anna']]];
         yield 'variable that is an array' => [['vars' => ['{list}' => ['a']]]];
         yield 'variable that is null' => [['vars' => ['{name}' => null]]];
+        yield 'reply address that is not an address' => [['replyToEmail' => 'bob']];
+        yield 'reply name with a line break' => [['replyToName' => "Bob\r\nBcc: x@example.com"]];
     }
 
     /**
